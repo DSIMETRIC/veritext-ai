@@ -20,8 +20,8 @@ class EngineTests(unittest.IsolatedAsyncioTestCase):
     async def test_full_workflow(self):
         fake = FakeProvider()
         result = await build_engine(None,fake).analyze(Request(text='texto '*110,context='ensayo',samples=['muestra']))
-        self.assertEqual(len(fake.calls),5)
-        self.assertEqual(set(result['tools_used']),{'style','paragraphs','context','comparison'})
+        self.assertEqual(len(fake.calls),6)
+        self.assertEqual(set(result['tools_used']),{'style','paragraphs','context','comparison','repetition'})
         self.assertEqual(result['report']['assessment'],'indicios ambiguos')
     async def test_short_abstains_without_model(self):
         fake = FakeProvider()
