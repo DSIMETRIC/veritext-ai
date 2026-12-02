@@ -51,7 +51,29 @@ The agents are orchestrated by a bounded asynchronous workflow. Deterministic to
 | veritext/detection.py | Detection plugins and classifier contract |
 | veritext/bootstrap.py | Dependency injection |
 
-See [Architecture](docs/ARCHITECTURE.md) and [Scaling strategy](docs/SCALING.md).
+### Docker deployment (implemented configuration)
+
+```mermaid
+flowchart LR
+    Client[Browser / REST client] -->|localhost:8000| App
+    subgraph Docker[Docker Compose]
+        App[FastAPI + agent engine] -->|HTTP 11434| Ollama[Ollama service]
+        Ollama --> Models[(Persistent model volume)]
+    end
+```
+
+### Software diagram index
+
+| View | Purpose |
+|---|---|
+| [System context](docs/DIAGRAMS.md#1-system-context-c4-level-1) | Users and external model service |
+| [Components](docs/DIAGRAMS.md#2-component-architecture-c4-style) | Modules, interfaces and dependencies |
+| [Investigation sequence](docs/DIAGRAMS.md#3-investigation-sequence) | Six-agent execution and tool calls |
+| [Decision and error flow](docs/DIAGRAMS.md#4-decision-and-error-flow) | Validation, abstention and API errors |
+| [Docker deployment](docs/DIAGRAMS.md#5-docker-deployment-current) | Containers, network and model storage |
+| [Distributed architecture](docs/DIAGRAMS.md#6-target-distributed-architecture-not-implemented) | Future scaling design |
+
+See [Architecture](docs/ARCHITECTURE.md), [all software diagrams](docs/DIAGRAMS.md) and [Scaling strategy](docs/SCALING.md).
 
 ## Quick start
 
