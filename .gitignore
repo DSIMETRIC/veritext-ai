@@ -3,3 +3,7 @@ __pycache__/
 .venv/
 .env
 *.pyc
+
+/data/
+/results/
+/benchmark-report.json
