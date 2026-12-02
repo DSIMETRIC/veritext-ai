@@ -1,47 +1,149 @@
 # VeriText AI
 
-Experimental AI agent for contextual text analysis and authorship investigation by Dsimetric. MVP en español, no validado como detector de IA. No requiere claves de APIs externas.
+**Beyond AI detection. Understand the evidence.**
 
-## Inicio
+Agentic authorship intelligence software developed by Dsimetric. VeriText AI investigates possible AI assistance in written content by combining contextual reasoning, descriptive text analysis, optional classifier plugins and critical review. Unlike a simple binary detector, it produces a structured investigation with literal excerpts, alternative explanations and explicit uncertainty.
 
-Requiere Docker y Docker Compose v2. Se recomienda 16 GB de RAM o más, según el modelo.
+**Status:** experimental v0.2.0-dev. Not a validated authorship detector. License pending approval.
 
-```bash
-docker compose up -d --build
-docker compose exec ollama ollama pull qwen2.5:7b
+## Software overview
+
+- Local-first inference using Ollama; no mandatory external AI API.
+- Six specialized AI agents with structured outputs.
+- Modular, provider-agnostic architecture with explicit interfaces.
+- Pluggable linguistic, contextual, paragraph, repetition and author-comparison tools.
+- Optional classifier interface; trained classifier weights and production adapter are not bundled.
+- Docker Compose deployment, REST API and basic web interface.
+- Automated unit tests with mocked LLMs and CI build checks.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    UI[Web UI / API client] --> API[FastAPI]
+    API --> Engine[Investigation engine]
+    Engine --> Planner[Planner agent]
+    Planner --> Registry[Tool registry]
+    Registry --> Linguistic[Linguistic agent]
+    Registry --> Context[Context agent]
+    Registry --> Detection[Detection agent]
+    Linguistic --> Synthesis[Synthesis agent]
+    Context --> Synthesis
+    Detection --> Synthesis
+    Synthesis --> Critic[Critic agent]
+    Critic --> Validation[Evidence validation]
+    Validation --> API
+    Engine -. dependency injection .-> Port[Model provider interface]
+    Port --> Ollama[Ollama adapter]
 ```
 
-Abrir http://localhost:8000 (API: /docs). La descarga inicial necesita Internet. La inferencia se realiza localmente, sin búsqueda web. La API solo se publica en loopback. No hay autenticación: no exponer a redes externas. Los documentos no se guardan deliberadamente en una base de datos. No hay garantía de aislamiento de red; configurar firewall si se requiere.
+The agents are orchestrated by a bounded asynchronous workflow. Deterministic tools calculate measurements; the LLM interprets their results, not the reverse. Specialist agents execute concurrently under a shared process-level model-call limit. The critic reviews the synthesis and the engine checks whether cited excerpts actually occur in the input. Texts under 100 words produce an abstention without model inference.
 
-## Flujo
+| Module | Responsibility |
+|---|---|
+| app.py | HTTP API, lifecycle and UI |
+| veritext/domain.py | Input and output schemas |
+| veritext/ports.py | Model and tool contracts |
+| veritext/providers.py | Ollama adapter |
+| veritext/agents.py | Specialized agents |
+| veritext/engine.py | Investigation orchestration |
+| veritext/tools.py | Tool registry and descriptive metrics |
+| veritext/detection.py | Detection plugins and classifier contract |
+| veritext/bootstrap.py | Dependency injection |
 
-1. Cálculo de métricas descriptivas.
-2. El LLM local selecciona herramientas según contexto y muestras.
-3. Análisis con salida estructurada y citas textuales.
-4. Revisión crítica como segunda llamada al mismo modelo.
-5. Validación de citas y abstención para textos cortos.
+### Docker deployment (implemented configuration)
 
-No se generan porcentajes de autoría. Las muestras deben ser comparables en género, idioma y longitud. No usar para decisiones disciplinarias. No es una prueba de autoría y no distingue de forma fiable entre corrección humana y asistencia de IA.
-
-## Pruebas
-
-```bash
-pip install -r requirements.txt
-python -m unittest discover -s tests
+```mermaid
+flowchart LR
+    Client[Browser / REST client] -->|localhost:8000| App
+    subgraph Docker[Docker Compose]
+        App[FastAPI + agent engine] -->|HTTP 11434| Ollama[Ollama service]
+        Ollama --> Models[(Persistent model volume)]
+    end
 ```
 
-## Pendiente
+### Software diagram index
 
-- Validación con corpus etiquetado en español y medición de falsos positivos.
-- Clasificador especializado, fuentes externas opcionales, metadatos de documentos.
-- Evaluación de resistencia a prompt injection y pruebas de integración con Ollama.
-- Autenticación y límites de peticiones antes de desplegar en red.
-- Fijar digest de imagen Ollama para despliegues reproducibles.
-- Licencia pendiente de aprobación de Dsimetric.
+| View | Purpose |
+|---|---|
+| [System context](docs/DIAGRAMS.md#1-system-context-c4-level-1) | Users and external model service |
+| [Components](docs/DIAGRAMS.md#2-component-architecture-c4-style) | Modules, interfaces and dependencies |
+| [Investigation sequence](docs/DIAGRAMS.md#3-investigation-sequence) | Six-agent execution and tool calls |
+| [Decision and error flow](docs/DIAGRAMS.md#4-decision-and-error-flow) | Validation, abstention and API errors |
+| [Docker deployment](docs/DIAGRAMS.md#5-docker-deployment-current) | Containers, network and model storage |
+| [Distributed architecture](docs/DIAGRAMS.md#6-target-distributed-architecture-not-implemented) | Future scaling design |
 
-## Repositorio
+See [Architecture](docs/ARCHITECTURE.md), [all software diagrams](docs/DIAGRAMS.md) and [Scaling strategy](docs/SCALING.md).
+
+## Quick start
+
+Requirements: Docker Engine or Docker Desktop with Compose v2. A 7B model typically benefits from at least 16 GB of system RAM; actual capacity depends on quantization and context length. GPU acceleration is optional and requires additional host/container configuration.
 
 ```bash
 git clone https://github.com/DSIMETRIC/veritext-ai.git
 cd veritext-ai
+# While v0.2 is under review:
+git checkout feat/modular-agent-engine
+docker compose up -d --build
+docker compose exec ollama ollama pull qwen2.5:7b
 ```
+
+Open http://localhost:8000. Interactive API documentation: http://localhost:8000/docs.
+
+Set OLLAMA_MODEL to another compatible downloaded model before starting Compose. The API binds to localhost by default; Ollama is reachable inside the Docker network only. Initial image and model downloads require internet. To stop: `docker compose down`. The named model volume persists.
+
+## Usage
+
+1. Paste the target text (at least 100 words recommended).
+2. Optionally enter its purpose, audience and surrounding context.
+3. Optionally provide comparable previous writing samples from the author, with permission.
+4. Select Investigar and review the evidence, alternative explanations and limitations.
+
+### REST API
+
+```bash
+curl -X POST http://localhost:8000/analyze \
+  -H 'Content-Type: application/json' \
+  -d '{"text":"Este es un ejemplo breve de texto para probar el servicio local.","context":"Informe interno","samples":[]}'
+```
+
+This short example intentionally produces an insufficient-evidence assessment. A longer text invokes the agents. Response fields: report, metrics, tools_used and agents_used. GET /health checks API liveness, not model readiness. Invalid input returns HTTP 422; model failures return HTTP 503.
+
+## Extend the software
+
+Implement ModelProvider.generate to add an LLM adapter and inject it through build_engine. Implement the Tool contract (name, description, available, async run) and pass trusted plugins via extra_tools. Implement Classifier.predict and inject through classifier to enable a classifier tool. No core agent code needs to change to register a new compatible tool. Plugins are trusted Python code, not sandboxed. External providers must be enabled deliberately and assessed for data privacy.
+
+## Scale the system
+
+Start with the modular monolith in Docker Compose. Separate API replicas, asynchronous investigation workers and model inference pools only when traffic measurements justify it. Introduce a durable queue, job IDs, retries, cancellation and global concurrency quotas; add an evidence store with consent and retention policies, and observability without logging raw documents. Scale GPU capacity independently of API capacity. Kubernetes and GPU pools are target deployment options, not implemented infrastructure.
+
+Read [Scaling strategy](docs/SCALING.md) for the architecture diagram, operational metrics and phased migration.
+
+## Development and testing
+
+```bash
+python -m venv .venv
+# Activate the virtual environment for your platform.
+pip install -r requirements.txt
+python -m unittest discover -s tests -v
+docker compose config --quiet
+docker build -t veritext-dev .
+```
+
+CI runs unit tests, Python compilation, Compose validation and Docker build. Mock providers and classifier tests do not require a live model. Real Ollama integration and accuracy benchmarks require separate tests.
+
+## Privacy and limitations
+
+Local inference does not imply complete network isolation. No authentication or tenant isolation is implemented; do not expose this service publicly. The software does not deliberately persist submitted documents. Treat user input and model output as untrusted; prompt injection defenses are incomplete. Literal quote validation does not establish truth or authorship. Do not use the report as sole evidence for sanctions or employment decisions. Descriptive metrics and model judgments are not calibrated AI probabilities.
+
+## Roadmap
+
+- Validated classifier adapters and optional perplexity tools.
+- Spanish and English benchmark, false-positive analysis and held-out models.
+- Document extraction, metadata and source verification.
+- Job queue, model routing, distributed workers and audit tracing.
+- Authentication, security hardening and reproducible container releases.
+
+## License
+
+Public repository; license pending Dsimetric approval. No open-source license is currently granted.
