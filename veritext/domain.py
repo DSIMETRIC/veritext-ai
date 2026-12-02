@@ -8,6 +8,7 @@ class Request(BaseModel):
 
 class Plan(BaseModel):
     tools: list[str] = Field(max_length=8)
+    agents: list[str] = Field(default_factory=lambda: ['linguistic','contextual','detection'], max_length=8)
 
 class Evidence(BaseModel):
     quote: str

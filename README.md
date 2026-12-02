@@ -4,15 +4,15 @@
 
 Agentic authorship intelligence software developed by Dsimetric. VeriText AI investigates possible AI assistance in written content by combining contextual reasoning, descriptive text analysis, optional classifier plugins and critical review. Unlike a simple binary detector, it produces a structured investigation with literal excerpts, alternative explanations and explicit uncertainty.
 
-**Status:** experimental v0.2.0-dev. Not a validated authorship detector. License pending approval.
+**Status:** experimental v0.3.0-dev. Not a validated authorship detector. License pending approval.
 
 ## Software overview
 
 - Local-first inference using Ollama; no mandatory external AI API.
-- Six specialized AI agents with structured outputs.
+- Six built-in AI agents with structured outputs and bounded dynamic specialist selection.
 - Modular, provider-agnostic architecture with explicit interfaces.
 - Pluggable linguistic, contextual, paragraph, repetition and author-comparison tools.
-- Optional classifier interface; trained classifier weights and production adapter are not bundled.
+- Optional classifier interface and trainable local Naive Bayes baseline; no trained weights or validation corpus bundled.
 - Docker Compose deployment, REST API and basic web interface.
 - Automated unit tests with mocked LLMs and CI build checks.
 
@@ -82,8 +82,8 @@ Requirements: Docker Engine or Docker Desktop with Compose v2. A 7B model typica
 ```bash
 git clone https://github.com/DSIMETRIC/veritext-ai.git
 cd veritext-ai
-# While v0.2 is under review:
-git checkout feat/modular-agent-engine
+# While v0.3 is under review:
+git checkout feat/dynamic-agents
 docker compose up -d --build
 docker compose exec ollama ollama pull qwen2.5:7b
 ```
@@ -109,9 +109,13 @@ curl -X POST http://localhost:8000/analyze \
 
 This short example intentionally produces an insufficient-evidence assessment. A longer text invokes the agents. Response fields: report, metrics, tools_used and agents_used. GET /health checks API liveness, not model readiness. Invalid input returns HTTP 422; model failures return HTTP 503.
 
+## Dynamic agents and model routing
+
+The planner selects specialists from a trusted registry. A configurable provider router maps agent names to injected providers. Ollama remains the default. See [dynamic agents](docs/DYNAMIC_AGENTS.md) for the architecture and limitations.
+
 ## Extend the software
 
-Implement ModelProvider.generate to add an LLM adapter and inject it through build_engine. Implement the Tool contract (name, description, available, async run) and pass trusted plugins via extra_tools. Implement Classifier.predict and inject through classifier to enable a classifier tool. No core agent code needs to change to register a new compatible tool. Plugins are trusted Python code, not sandboxed. External providers must be enabled deliberately and assessed for data privacy.
+Implement ModelProvider.generate to add an LLM adapter and inject it through build_engine. Implement the Tool contract (name, description, available, async run) and pass trusted plugins via extra_tools. Implement Classifier.predict and inject through classifier to enable a classifier tool. A trainable baseline is available via veritext.classifier.NaiveBayesClassifier, using operator-supplied (text, label) pairs. No core agent code needs to change to register a new compatible tool. Plugins are trusted Python code, not sandboxed. External providers must be enabled deliberately and assessed for data privacy.
 
 ## Scale the system
 

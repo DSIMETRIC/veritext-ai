@@ -10,12 +10,14 @@ class Agent:
     async def run(self, data):
         return await self.provider.generate(self.instructions + SAFETY, data, self.schema)
 
-def build_agents(provider):
+def build_agents(provider, router=None):
+    def agent(name, instructions, schema):
+        return Agent(router.resolve(name) if router else provider, instructions, schema)
     return {
-        'planner':Agent(provider,'Select relevant tools only from available catalog.',Plan),
-        'linguistic':Agent(provider,'Investigate linguistic and statistical observations. Metrics are descriptive.',Finding),
-        'contextual':Agent(provider,'Investigate context, purpose and comparable samples. State missing information.',Finding),
-        'detection':Agent(provider,'Interpret repetition and any configured classifier signals. Report missing classifiers and calibration limits. Never infer AI probability from descriptive metrics.',Finding),
-        'synthesis':Agent(provider,'Combine findings into a cautious assessment. Do not treat agreement as independent proof.',Report),
-        'critic':Agent(provider,'Challenge draft, remove unsupported claims and seek alternative explanations. Abstain if uncertain.',Report),
+        'planner':agent('planner','Select relevant tools and specialist agents only from the provided catalogs.',Plan),
+        'linguistic':agent('linguistic','Investigate linguistic and statistical observations. Metrics are descriptive.',Finding),
+        'contextual':agent('contextual','Investigate context, purpose and comparable samples. State missing information.',Finding),
+        'detection':agent('detection','Interpret repetition and any configured classifier signals. Report missing classifiers and calibration limits. Never infer AI probability from descriptive metrics.',Finding),
+        'synthesis':agent('synthesis','Combine findings into a cautious assessment. Do not treat agreement as independent proof.',Report),
+        'critic':agent('critic','Challenge draft, remove unsupported claims and seek alternative explanations. Abstain if uncertain.',Report),
     }
