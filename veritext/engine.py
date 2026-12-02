@@ -19,11 +19,11 @@ class InvestigationEngine:
                 'metrics':style,'tools_used':['style'],'agents_used':[]}
         data = request.model_dump()
         plan = await self.call('planner', {'input':data,'catalog':self.registry.catalog(request)})
-        selected = self.registry.select(['style', *plan.tools], request)
+        selected = self.registry.select(['style', 'repetition', *plan.tools], request)
         values = await asyncio.gather(*(t.run(request) for t in selected))
         results = dict(zip((t.name for t in selected), values))
         payload = {'input':data,'tools':results}
-        names = ['linguistic','contextual']
+        names = ['linguistic','contextual','detection']
         findings = await asyncio.gather(*(self.call(n,payload) for n in names))
         draft = await self.call('synthesis',{**payload,'findings':[f.model_dump() for f in findings]})
         report = await self.call('critic',{**payload,'draft':draft.model_dump()})
