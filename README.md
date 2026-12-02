@@ -13,12 +13,16 @@ docker compose exec ollama ollama pull qwen2.5:7b
 
 Abrir http://localhost:8000 (API: /docs). La descarga inicial necesita Internet. La inferencia se realiza localmente, sin búsqueda web. La API solo se publica en loopback. No hay autenticación: no exponer a redes externas. Los documentos no se guardan deliberadamente en una base de datos. No hay garantía de aislamiento de red; configurar firewall si se requiere.
 
+## Arquitectura modular (v0.2.0-dev)
+
+Cinco agentes especializados: planificador, lingüístico, contextual, síntesis y crítico. Herramientas registradas mediante contratos; proveedor LLM sustituible por inyección de dependencias. Ollama es el único adaptador de producción implementado por ahora. Ver [arquitectura](docs/ARCHITECTURE.md).
+
 ## Flujo
 
 1. Cálculo de métricas descriptivas.
 2. El LLM local selecciona herramientas según contexto y muestras.
-3. Análisis con salida estructurada y citas textuales.
-4. Revisión crítica como segunda llamada al mismo modelo.
+3. Agentes lingüístico y contextual concurrentes, seguidos de síntesis estructurada.
+4. Agente crítico revisa el borrador (puede usar el mismo modelo).
 5. Validación de citas y abstención para textos cortos.
 
 No se generan porcentajes de autoría. Las muestras deben ser comparables en género, idioma y longitud. No usar para decisiones disciplinarias. No es una prueba de autoría y no distingue de forma fiable entre corrección humana y asistencia de IA.
