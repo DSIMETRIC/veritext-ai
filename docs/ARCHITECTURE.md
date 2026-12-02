@@ -1,6 +1,8 @@
 # Modular agent architecture
 
-API -> composition root -> investigation engine -> agents + tool registry -> provider port.
+See [Software diagrams](DIAGRAMS.md) for system context, components, sequence, decision flow and deployment.
+
+The composition root wires the API, engine, agents, tools and provider adapter.
 
 The domain knows neither FastAPI nor Ollama. A provider implements generate(instructions, data, schema).
 The engine runs a planner, three specialist agents concurrently, a synthesis agent and a critic.
