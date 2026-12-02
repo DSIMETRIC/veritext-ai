@@ -14,7 +14,7 @@ async def lifespan(app):
         app.state.engine = build_engine(client)
         yield
 
-app = FastAPI(title='VeriText AI', version='0.3.0-dev', lifespan=lifespan)
+app = FastAPI(title='VeriText AI', version='0.4.0-dev', lifespan=lifespan)
 
 @app.get('/')
 def home(): return FileResponse('index.html')
