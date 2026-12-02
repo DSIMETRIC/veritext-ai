@@ -9,7 +9,7 @@ Unknown tool names and duplicates are rejected or ignored. Agents cannot execute
 The default provider is local Ollama; other providers require an adapter and explicit configuration.
 Tests inject a fake provider. No external model needed for unit tests.
 
-Stateless API permits replica-based scaling behind a future authenticated gateway. Concurrency is bounded per request; global quotas, queues, durable job storage and distributed tracing remain future work.
+Stateless API permits replica-based scaling behind a future authenticated gateway. Concurrent model calls are bounded per application process by a shared semaphore; global quotas, queues, durable job storage and distributed tracing remain future work.
 The same model may serve every agent: agreement is not independent evidence. Metrics do not establish authorship.
 No external search, persistence or trained detector in this release. Prompt injection cannot be eliminated by instructions alone.
 
