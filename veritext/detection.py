@@ -8,7 +8,7 @@ class Classifier(Protocol):
 
 class RepetitionTool:
     name = 'repetition'
-    description = 'Repeated word trigrams and sentence openings; descriptive only.'
+    description = 'Repeated word trigrams; descriptive only.'
     def available(self, request): return True
     async def run(self, request):
         words = re.findall(r'\b\w+\b', request.text.casefold())
