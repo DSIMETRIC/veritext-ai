@@ -15,6 +15,7 @@ def build_agents(provider):
         'planner':Agent(provider,'Select relevant tools only from available catalog.',Plan),
         'linguistic':Agent(provider,'Investigate linguistic and statistical observations. Metrics are descriptive.',Finding),
         'contextual':Agent(provider,'Investigate context, purpose and comparable samples. State missing information.',Finding),
+        'detection':Agent(provider,'Interpret repetition and any configured classifier signals. Report missing classifiers and calibration limits. Never infer AI probability from descriptive metrics.',Finding),
         'synthesis':Agent(provider,'Combine findings into a cautious assessment. Do not treat agreement as independent proof.',Report),
         'critic':Agent(provider,'Challenge draft, remove unsupported claims and seek alternative explanations. Abstain if uncertain.',Report),
     }
