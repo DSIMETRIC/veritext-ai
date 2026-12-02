@@ -44,3 +44,21 @@ class EngineTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(result['paragraphs']),2)
     def test_duplicate_registry(self):
         with self.assertRaises(ValueError): Registry([StyleTool(),StyleTool()])
+
+    async def test_dynamic_specialist_selection(self):
+        class SelectiveProvider(FakeProvider):
+            async def generate(self, instructions, data, schema):
+                if schema is Plan:
+                    self.calls.append(schema)
+                    return Plan(tools=['style'],agents=['unknown','linguistic','linguistic'])
+                return await super().generate(instructions,data,schema)
+        fake=SelectiveProvider()
+        result=await build_engine(None,fake).analyze(Request(text='texto '*110))
+        self.assertEqual(result['agents_used'],['planner','linguistic','synthesis','critic'])
+        self.assertEqual(len(fake.calls),4)
+
+    async def test_provider_routing_in_engine(self):
+        primary, secondary=FakeProvider(),FakeProvider()
+        await build_engine(None,primary,providers={'review':secondary},routes={'critic':'review'}).analyze(Request(text='texto '*110))
+        self.assertEqual(secondary.calls,[Report])
+        self.assertEqual(len(primary.calls),5)
