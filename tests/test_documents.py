@@ -39,3 +39,25 @@ class DocumentTests(unittest.IsolatedAsyncioTestCase):
         req=DocumentRequest(text='texto '*20,document={'format':'pdf'})
         self.assertTrue(DocumentTool().available(req))
         self.assertEqual(await DocumentTool().run(req),{'format':'pdf'})
+
+    def test_api_short_document(self):
+        from app import app
+        from fastapi.testclient import TestClient
+        with TestClient(app) as client:
+            response=client.post('/analyze/document?format=docx',content=docx(XML))
+            self.assertEqual(response.status_code,200)
+            self.assertEqual(response.json()['report']['assessment'],'insuficiente')
+            self.assertEqual(response.json()['document']['format'],'docx')
+
+    def test_api_invalid_document(self):
+        from app import app
+        from fastapi.testclient import TestClient
+        with TestClient(app) as client:
+            self.assertEqual(client.post('/analyze/document?format=pdf',content=b'bad').status_code,422)
+
+    def test_plain_text_registry_unchanged(self):
+        from veritext.bootstrap import build_engine
+        from veritext.domain import Request
+        engine=build_engine(None,object())
+        self.assertNotIn('document',engine.registry.catalog(Request(text='texto '*20)))
+        self.assertIn('document',engine.registry.catalog(DocumentRequest(text='texto '*20,document={'format':'pdf'})))
