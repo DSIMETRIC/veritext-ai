@@ -77,5 +77,5 @@ class DocumentRegistry:
 class DocumentTool:
     name='document'
     description='Locally extracted file structure and self-reported metadata, not proof of authorship.'
-    def available(self,request): return request.document is not None
+    def available(self,request): return getattr(request,'document',None) is not None
     async def run(self,request): return request.document
