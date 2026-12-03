@@ -3,7 +3,7 @@ import unittest
 import zipfile
 from pypdf import PdfWriter
 from veritext.documents import DocumentRegistry, DocumentError, MAX_BYTES, DocumentTool
-from veritext.domain import Request
+from veritext.domain import DocumentRequest
 
 def docx(xml):
     buf=io.BytesIO()
@@ -36,6 +36,6 @@ class DocumentTests(unittest.IsolatedAsyncioTestCase):
         xml='<!DOCTYPE x [<!ENTITY x "boom">]>'+XML.replace('Texto de ejemplo','&x;')
         with self.assertRaises(DocumentError): DocumentRegistry().extract('docx',docx(xml))
     async def test_tool(self):
-        req=Request(text='texto '*20,document={'format':'pdf'})
+        req=DocumentRequest(text='texto '*20,document={'format':'pdf'})
         self.assertTrue(DocumentTool().available(req))
         self.assertEqual(await DocumentTool().run(req),{'format':'pdf'})
