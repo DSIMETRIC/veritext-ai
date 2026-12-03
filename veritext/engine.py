@@ -23,11 +23,12 @@ class InvestigationEngine:
         data = request.model_dump()
         catalog = self.registry.catalog(request)
         plan = await self.call('planner', {'input':data,'catalog':catalog,'agents':self.specialists.catalog(catalog)})
-        selected = self.registry.select(['style', 'repetition', *plan.tools], request)
+        document_tools = ['document'] if 'document' in catalog else []
+        selected = self.registry.select(['style', 'repetition', *document_tools, *plan.tools], request)
         values = await asyncio.gather(*(t.run(request) for t in selected))
         results = dict(zip((t.name for t in selected), values))
         payload = {'input':data,'tools':results}
-        names = self.specialists.select(plan.agents,results)
+        names = self.specialists.select([*document_tools,*plan.agents],results)
         findings = await asyncio.gather(*(self.call(n,payload) for n in names))
         draft = await self.call('synthesis',{**payload,'findings':[{'agent':n,'finding':f.model_dump()} for n,f in zip(names,findings)]})
         report = await self.call('critic',{**payload,'draft':draft.model_dump()})
