@@ -126,10 +126,10 @@ async def scan(connectors,analyze,seen=None,max_items=MAX_ITEMS):
                 row.update(status='insufficient',assessment='insuficiente',evidence=[])
             else:
                 try:
-                    report=await asyncio.wait_for(analyze(Request(text=item.text,context='Online content excerpt; source and publication metadata are unverified.')),600)
+                    report=await asyncio.wait_for(analyze(Request(text=item.text,context='Online content kind: '+item.kind+'. Extracted content may be partial; source and publication metadata are unverified.')),600)
                     row.update(status='analyzed',assessment=report['report']['assessment'],evidence=report['report']['evidence'],limitations=report['report']['limitations'])
                 except Exception:
                     row.update(status='error',assessment=None,evidence=[])
             rows.append(row)
     return {'items':rows,'connector_errors':errors,'seen':sorted(seen),
-            'limitations':['RSS may contain summaries only; linked articles are not fetched.','Flags are not proof of AI authorship. Short texts may abstain.']}
+            'limitations':['RSS and rss_fallback may contain summaries only; article extraction may be partial.','Flags are not proof of AI authorship. Short texts may abstain.']}
