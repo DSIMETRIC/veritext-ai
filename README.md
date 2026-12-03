@@ -4,11 +4,11 @@
 
 Agentic authorship intelligence software developed by Dsimetric. VeriText AI investigates possible AI assistance in written content by combining contextual reasoning, descriptive text analysis, optional classifier plugins and critical review. Unlike a simple binary detector, it produces a structured investigation with literal excerpts, alternative explanations and explicit uncertainty.
 
-**Status:** experimental v0.6.0-dev. Not a validated authorship detector. License pending approval.
+**Status:** experimental v0.7.0-dev. Not a validated authorship detector. License pending approval.
 
 ## Media & Social Intelligence
 
-VeriText AI is evolving into a local-first observatory for digital media and social content. The pilot supports operator-approved RSS/Atom feeds and authorized JSONL exports from social or news APIs, with deduplication and evidence reports. No direct social API integrations, full-article crawling or scheduler are implemented yet. See [Media Observatory](docs/MEDIA_OBSERVATORY.md) for diagrams, setup and operating limits.
+VeriText AI is evolving into a local-first observatory for digital media and social content. The pilot supports operator-approved RSS/Atom feeds and authorized JSONL exports from social or news APIs, with deduplication and evidence reports. Optional authorized HTML article retrieval is available through a required restricted egress proxy. No direct social API integrations or scheduler are implemented yet. See [Article Scanner](docs/ARTICLE_SCANNER.md). See [Media Observatory](docs/MEDIA_OBSERVATORY.md) for diagrams, setup and operating limits.
 
 ## Software overview
 
@@ -86,8 +86,8 @@ Requirements: Docker Engine or Docker Desktop with Compose v2. A 7B model typica
 ```bash
 git clone https://github.com/DSIMETRIC/veritext-ai.git
 cd veritext-ai
-# While v0.6 is under review:
-git checkout feat/media-observatory
+# While v0.7 is under review:
+git checkout feat/full-article-scanner
 docker compose up -d --build
 docker compose exec ollama ollama pull qwen2.5:7b
 ```
