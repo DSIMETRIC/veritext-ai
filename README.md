@@ -4,7 +4,7 @@
 
 Agentic authorship intelligence software developed by Dsimetric. VeriText AI investigates possible AI assistance in written content by combining contextual reasoning, descriptive text analysis, optional classifier plugins and critical review. Unlike a simple binary detector, it produces a structured investigation with literal excerpts, alternative explanations and explicit uncertainty.
 
-**Status:** experimental v0.3.0-dev. Not a validated authorship detector. License pending approval.
+**Status:** experimental v0.4.0-dev. Not a validated authorship detector. License pending approval.
 
 ## Software overview
 
@@ -82,8 +82,8 @@ Requirements: Docker Engine or Docker Desktop with Compose v2. A 7B model typica
 ```bash
 git clone https://github.com/DSIMETRIC/veritext-ai.git
 cd veritext-ai
-# While v0.3 is under review:
-git checkout feat/dynamic-agents
+# While v0.4 is under review:
+git checkout feat/benchmark-engine
 docker compose up -d --build
 docker compose exec ollama ollama pull qwen2.5:7b
 ```
@@ -135,6 +135,10 @@ docker build -t veritext-dev .
 ```
 
 CI runs unit tests, Python compilation, Compose validation and Docker build. Mock providers and classifier tests do not require a live model. Real Ollama integration and accuracy benchmarks require separate tests.
+
+## Benchmark and evaluation
+
+Evaluate the actual agent pipeline against a private, independently labeled JSONL corpus. The benchmark reports human false-positive rate, AI and hybrid flag rates, flag precision, abstention and errors, plus slices by language and genre. No measured accuracy is claimed. See [benchmark guide](docs/BENCHMARK.md) for dataset schema, Docker execution, metric definitions and leakage prevention.
 
 ## Privacy and limitations
 
