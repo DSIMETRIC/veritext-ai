@@ -1,6 +1,6 @@
 # Media & Social Intelligence pilot
 
-The v0.6 pilot is an operator-run, local-first observatory. RSS/Atom connectors collect authorized feed content; JSONL imports accept exports from authorized news and social APIs. It does not retrieve linked full articles, bypass paywalls, discover arbitrary URLs, or directly access social networks. No autonomous scheduler or distributed queue is implemented.
+The pilot is an operator-run, local-first observatory. RSS/Atom connectors collect authorized feed content; JSONL imports accept exports from authorized news and social APIs. Optional linked article retrieval is documented in [Article Scanner](ARTICLE_SCANNER.md). It does not bypass paywalls, discover arbitrary URLs, or directly access social networks. No autonomous scheduler or distributed queue is implemented.
 
 ```mermaid
 flowchart TD
@@ -20,7 +20,7 @@ Create data/media.json with feeds (name and authorized HTTPS URL) and optional e
 {"feeds":[{"name":"Approved publisher","url":"https://example.org/feed.xml"}],"exports":[]}
 ```
 
-Replace the placeholder with an authorized feed. The URL is trusted operator configuration, not untrusted user input. This is not a hardened public crawler: DNS and destination isolation require an egress proxy/firewall; never expose configuration to arbitrary users. Redirects are rejected. Article links are recorded, not followed.
+Replace the placeholder with an authorized feed. The URL is trusted operator configuration, not untrusted user input. This is not a hardened public crawler: DNS and destination isolation require an egress proxy/firewall; never expose configuration to arbitrary users. Redirects are rejected. Article links are recorded and are followed only when the optional restricted article connector is enabled.
 
 ```bash
 mkdir -p data results
@@ -33,4 +33,4 @@ Ensure results is writable by the container user and export paths refer to mount
 
 Start with a small authorized source set, measure retrieval coverage and false positives, and review flags with humans. RSS summaries and short posts may be insufficient. A flag is not an accusation, a verified authorship determination, or a measure of truth. No real online scan or commercial validation is claimed.
 
-Next: full-article extraction behind an isolated fetcher, source-specific APIs, scheduled jobs, durable queue and storage, dashboard, Spanish evaluation corpus, customer pilot and security review.
+Next: independently verify the article egress policy, add source-specific APIs, scheduled jobs, durable queue and storage, dashboard, Spanish evaluation corpus, customer pilot and security review.
